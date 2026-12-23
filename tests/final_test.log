@@ -1,0 +1,112 @@
+
+=== TC01 Cấu trúc ===
+  Yêu cầu : 2 thiết bị, lseek lỗi
+  Các bước: stat, lseek
+  Mong đợi: ESPIPE
+  Kết quả : PASS
+
+=== TC02 FIFO ===
+  Yêu cầu : Đọc byte cũ trước
+  Các bước: ghi abcdef; đọc 4, đọc tiếp
+  Mong đợi: abcd, ef
+  Kết quả : PASS
+
+=== TC03 Độc lập ===
+  Yêu cầu : Không chung buffer
+  Các bước: ghi sbpipe0, đọc sbpipe1
+  Mong đợi: EAGAIN
+  Kết quả : PASS
+
+=== TC04 Read ngủ ===
+  Yêu cầu : Rỗng, còn writer
+  Các bước: đọc rồi mới ghi
+  Mong đợi: reader ngủ, nhận đủ
+  Kết quả : PASS
+
+=== TC05 Hết file ===
+  Yêu cầu : Rỗng, không writer
+  Các bước: đọc; đóng writer cuối
+  Mong đợi: trả 0
+  Kết quả : PASS
+
+=== TC06 Ghi một phần ===
+  Yêu cầu : Ghi tối đa chỗ trống
+  Các bước: trống 10, ghi 100
+  Mong đợi: trả 10
+  Kết quả : PASS
+
+=== TC07 Write ngủ ===
+  Yêu cầu : Buffer đầy
+  Các bước: ghi khi đầy, rồi đọc
+  Mong đợi: writer ngủ, ghi đủ
+  Kết quả : PASS
+
+=== TC08 Ghi nguyên tử ===
+  Yêu cầu : Ghi <= 64 byte
+  Các bước: trống 10, ghi 64
+  Mong đợi: EAGAIN, không ghi
+  Kết quả : PASS
+
+=== TC09 Không chặn ===
+  Yêu cầu : O_NONBLOCK
+  Các bước: đọc khi rỗng, ghi khi đầy
+  Mong đợi: EAGAIN
+  Kết quả : PASS
+
+=== TC10 Tín hiệu ===
+  Yêu cầu : Signal khi đang ngủ
+  Các bước: gửi SIGALRM
+  Mong đợi: EINTR
+  Kết quả : PASS
+
+=== TC11 Con trỏ lỗi ===
+  Yêu cầu : Buffer không đổi
+  Các bước: read/write địa chỉ sai
+  Mong đợi: EFAULT
+  Kết quả : PASS
+
+=== TC12 Poll ===
+  Yêu cầu : Trạng thái đọc/ghi
+  Các bước: poll khi rỗng, có dữ liệu, đầy
+  Mong đợi: cờ đúng
+  Kết quả : PASS
+
+=== TC13 Stress ===
+  Yêu cầu : Đọc đúng một lần
+  Các bước: 4 writer, 4 reader
+  Mong đợi: không mất, trùng, trộn
+  writer 0: 29875295 bản ghi, đủ
+  writer 1: 29842359 bản ghi, đủ
+  writer 2: 29825392 bản ghi, đủ
+  writer 3: 29933215 bản ghi, đủ
+  Kết quả : PASS
+
+=== TC17 Quay vòng ===
+  Yêu cầu : FIFO khi vắt qua cuối buffer
+  Các bước: ghi, đọc 1000 byte, lặp 1000 lần
+  Mong đợi: đúng nội dung
+  Kết quả : PASS
+
+=== TC18 Không xen kẽ ===
+  Yêu cầu : Ghi <= 64 byte đồng thời
+  Các bước: 4 writer khung 61 byte, đọc 19/45
+  Mong đợi: đủ khung, không trộn
+  Kết quả : PASS
+
+=== TC14 rmmod khi dang mo ===
+  Yêu cầu : Còn file mở thì rmmod bị từ chối
+  Các bước: mở sbpipe0 rồi rmmod
+  Mong đợi: rmmod thất bại
+TC14 rmmod khi dang mo: PASS
+
+=== TC15 go sach ===
+  Yêu cầu : Gỡ module không để lại gì
+  Các bước: đóng file, rmmod, kiểm tra /dev, sysfs, /proc/devices
+  Mong đợi: không còn dấu vết sbpipe
+TC15 go sach: PASS
+
+=== TC16 dmesg ===
+  Yêu cầu : Không oops, BUG, WARNING
+  Các bước: lọc dmesg của cả lần chạy
+  Mong đợi: không có dòng lỗi
+TC16 dmesg: PASS
